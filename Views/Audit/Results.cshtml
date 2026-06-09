@@ -1,0 +1,101 @@
+@model AuditResultsViewModel
+@{
+    ViewData["Title"] = "Audit Results";
+    var technical = Model.ChecklistItems.Where(c => c.Category == "Technical").ToList();
+    var content = Model.ChecklistItems.Where(c => c.Category == "Content").ToList();
+    var offSite = Model.ChecklistItems.Where(c => c.Category == "Off-Site").ToList();
+    var scoreClass = Model.OverallShareOfVoiceScore < 20 ? "critical" : Model.OverallShareOfVoiceScore < 40 ? "warning" : "good";
+}
+
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+        <h1>Audit Report — @Model.BrandName</h1>
+        <p class="text-muted mb-0">@Model.AuditDate.ToString("dd MMMM yyyy, hh:mm tt") IST</p>
+    </div>
+    <a asp-controller="Audit" asp-action="Run" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-repeat me-1"></i>Run New Scan
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card-dark p-4 text-center score-hero">
+            <div class="score-ring @scoreClass" data-score="@Model.OverallShareOfVoiceScore">
+                <svg viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="52" />
+                    <circle class="ring-progress" cx="60" cy="60" r="52"
+                            style="stroke-dasharray: @(Model.OverallShareOfVoiceScore * 3.27) 327" />
+                </svg>
+                <div class="score-number">@Model.OverallShareOfVoiceScore<span>%</span></div>
+            </div>
+            <h4 class="mt-3">AI Share of Voice</h4>
+            <p class="text-muted small">Global visibility across generative engines</p>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card-dark p-4 h-100">
+            <h4 class="mb-4"><i class="bi bi-bar-chart me-2"></i>Platform Breakdown</h4>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="platform-card">
+                        <div class="platform-icon chatgpt"><i class="bi bi-chat-dots"></i></div>
+                        <span class="platform-name">ChatGPT</span>
+                        <span class="platform-score">@Model.ModelBreakdown.ChatGPT%</span>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill" style="width: @Model.ModelBreakdown.ChatGPT%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="platform-card">
+                        <div class="platform-icon gemini"><i class="bi bi-stars"></i></div>
+                        <span class="platform-name">Google Gemini</span>
+                        <span class="platform-score">@Model.ModelBreakdown.GoogleGemini%</span>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill gemini-fill" style="width: @Model.ModelBreakdown.GoogleGemini%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="platform-card">
+                        <div class="platform-icon perplexity"><i class="bi bi-search"></i></div>
+                        <span class="platform-name">Perplexity</span>
+                        <span class="platform-score">@Model.ModelBreakdown.Perplexity%</span>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill perplexity-fill" style="width: @Model.ModelBreakdown.Perplexity%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-dark p-4 mb-4">
+    <h4 class="mb-3"><i class="bi bi-chat-quote me-2"></i>AI Verdict</h4>
+    <blockquote class="ai-verdict">
+        @Model.SimulatedAiResponseSnippet
+    </blockquote>
+</div>
+
+<div class="card-dark p-4">
+    <h4 class="mb-4"><i class="bi bi-list-check me-2"></i>Optimization Checklist</h4>
+
+    <ul class="nav nav-pills checklist-tabs mb-4" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-technical">Technical (@technical.Count)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-content">Content (@content.Count)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-offsite">Off-Site (@offSite.Count)</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-technical">
+            @await Html.PartialAsync("_ChecklistItems", technical)
+        </div>
+        <div class="tab-pane fade" id="tab-content">
+            @await Html.PartialAsync("_ChecklistItems", content)
+        </div>
+        <div class="tab-pane fade" id="tab-offsite">
+            @await Html.PartialAsync("_ChecklistItems", offSite)
+        </div>
+    </div>
+</div>

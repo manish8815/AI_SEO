@@ -1,0 +1,33 @@
+@model IList<PulseGEO.Models.GeoChecklistItem>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No tasks in this category.</p>
+}
+else
+{
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var item = Model[i];
+        var codeId = $"code-{Guid.NewGuid():N}";
+        <div class="checklist-item">
+            <div class="checklist-header">
+                <h5>@item.TaskName</h5>
+                <span class="category-badge @item.Category.ToLower().Replace("-", "")">@item.Category</span>
+            </div>
+            <p class="text-muted">@item.Description</p>
+            @if (!string.IsNullOrEmpty(item.CodePayload))
+            {
+                <div class="code-block-wrapper">
+                    <div class="code-block-header">
+                        <span>@(item.CodeLanguage == "html" ? "Schema Markup" : "llms.txt")</span>
+                        <button type="button" class="btn btn-sm btn-copy" data-copy-target="@codeId">
+                            <i class="bi bi-clipboard"></i> Copy
+                        </button>
+                    </div>
+                    <pre class="code-block" id="@codeId">@item.CodePayload</pre>
+                </div>
+            }
+        </div>
+    }
+}

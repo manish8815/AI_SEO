@@ -1,0 +1,60 @@
+@model BrandProfileViewModel
+@{
+    ViewData["Title"] = "Brand Setup";
+}
+
+<div class="page-header">
+    <h1>Brand Settings</h1>
+    <p class="text-muted">Configure your brand profile for GEO optimization scans</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card-dark p-4">
+            <form asp-action="Manage" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="BrandName" class="form-label"></label>
+                    <input asp-for="BrandName" class="form-control" placeholder="The Leather Co" />
+                    <span asp-validation-for="BrandName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="TargetIndustry" class="form-label"></label>
+                    <input asp-for="TargetIndustry" class="form-control" placeholder="D2C Footwear" />
+                    <span asp-validation-for="TargetIndustry" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="WebsiteUrl" class="form-label"></label>
+                    <input asp-for="WebsiteUrl" class="form-control" placeholder="https://www.example.in" />
+                    <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="TargetKeywords" class="form-label"></label>
+                    <textarea asp-for="TargetKeywords" class="form-control" rows="3" placeholder="best premium leather shoes, handcrafted boots india"></textarea>
+                    <span asp-validation-for="TargetKeywords" class="text-danger"></span>
+                    <div class="form-text">Separate keywords with commas</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-2"></i>Save Brand Profile
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="card-dark p-4">
+            <h5><i class="bi bi-lightbulb me-2"></i>Tips</h5>
+            <ul class="tips-list">
+                <li>Use your primary domain URL for accurate entity matching</li>
+                <li>Include 3-5 high-intent keywords your customers search for</li>
+                <li>Industry labels help AI models categorize your brand correctly</li>
+            </ul>
+        </div>
+    </div>
+</div>
